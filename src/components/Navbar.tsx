@@ -16,10 +16,11 @@ import FormGroup from "@mui/material/FormGroup";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import Switch from "@mui/material/Switch";
 import { useRecoilState } from "recoil";
-import { workflowState } from "../recoil/atoms";
+import { workflowState,theme } from "../recoil/atoms";
 const settings = ["Import", "Export"];
 
-export default function Navbar() {
+export default function Navbar(props: any) {
+  const mode=useRecoilState(theme)
   const [anchorElUser, setAnchorElUser] = useState<null | HTMLElement>(null);
   const workflows = useRecoilState(workflowState);
 
@@ -78,7 +79,7 @@ export default function Navbar() {
                   fontFamily: "monospace",
                   fontWeight: 700,
                   letterSpacing: ".1rem",
-                  color: "white",
+                  color: mode[0]==="dark"?"white":"black",
                   textDecoration: "none",
                 }}
               >
@@ -87,8 +88,9 @@ export default function Navbar() {
             </Link>
             <FormGroup>
               <FormControlLabel
-                control={<Switch defaultChecked />}
+                control={<Switch defaultChecked onClick={props.toggleMode} />}
                 label="Dark"
+                sx={{ color: mode[0]==="dark"?"white":"black" }}
               />
             </FormGroup>
 

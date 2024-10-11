@@ -5,7 +5,7 @@ import Navbar from "./components/Navbar";
 import { useEffect } from "react";
 import axios from "axios";
 import { useRecoilState } from "recoil";
-import { workflowState } from "./recoil/atoms";
+import { workflowState,theme } from "./recoil/atoms";
 
 function App() {
   const [workflows, setWorkflows] = useRecoilState(workflowState);
@@ -15,9 +15,24 @@ function App() {
       setWorkflows(response.data.data);
     });
   }, []);
+  const [mode,setMode]=useRecoilState(theme);
+  const toggleMode=()=>{
+    if(mode==='light'){
+      setMode('dark')
+      console.log(mode)
+      document.body.style.backgroundColor='black'
+      document.body.style.color='white'
+    }
+    else{
+      setMode('light')
+      console.log(mode)
+      document.body.style.backgroundColor='white '
+      document.body.style.color='black'
+    }
+  }
   return (
     <BrowserRouter>
-      <Navbar />
+      <Navbar toggleMode={toggleMode}  />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/workflow">

@@ -8,6 +8,8 @@ export const workflowState = atom({
 
 export const flowState = atom({ key: "flowState", default: [] });
 
+export const theme=atom({key:'theme',default:'dark'})
+
 export const selectedNodeState = atom({
   key: "selectedNodeState",
   default: null as Node | null,
