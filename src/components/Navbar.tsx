@@ -15,14 +15,15 @@ import SaveIcon from "@mui/icons-material/Save";
 import FormGroup from "@mui/material/FormGroup";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import Switch from "@mui/material/Switch";
-import { useRecoilState } from "recoil";
-import { workflowState,theme } from "../recoil/atoms";
+import { useRecoilState, useRecoilValue } from "recoil";
+import { currentFlowState, workflowState } from "../recoil/atoms";
+import axios from "axios";
 const settings = ["Import", "Export"];
 
 export default function Navbar(props: any) {
   const mode=useRecoilState(theme)
   const [anchorElUser, setAnchorElUser] = useState<null | HTMLElement>(null);
-  const workflows = useRecoilState(workflowState);
+  const [workflows, setWorkflows] = useRecoilState(workflowState);
 
   const handleOpenSettings = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorElUser(event.currentTarget);
@@ -57,7 +58,30 @@ export default function Navbar(props: any) {
   };
 
   const location = useLocation();
-  const [workflow, setWorkflow] = useRecoilState(workflowState);
+  const currentWorkflow = useRecoilValue(currentFlowState);
+
+  const handleSaveFlow = () => {
+    const newWorkflow = workflows.map((item) => {
+      if (item.id === currentWorkflow.id) {
+        return currentWorkflow;
+      } else {
+        return item;
+      }
+    });
+    setWorkflows(() => {
+      return newWorkflow;
+    });
+    axios
+      .put("http://localhost:3001/api/v1/workflows", {
+        workflow: currentWorkflow,
+      })
+      .then((res) => {
+        alert("Flow saved!");
+      })
+      .catch((err) => {
+        console.log(err);
+      });
+  };
   const path = location.pathname.split("/");
 
   if (path[1] === "")
@@ -152,14 +176,14 @@ export default function Navbar(props: any) {
             variant="h6"
             sx={{ ml: "10px", pt: "3px", color: "inherit" }}
           >
-            {workflow.map((item) => {
+            {workflows.map((item) => {
               if (item.id === path[2]) return item.name;
             })}
           </Typography>
         </Box>
         <Box sx={{ mr: "20px" }}>
           <Tooltip title={"Save"}>
-            <IconButton>
+            <IconButton onClick={handleSaveFlow}>
               <SaveIcon sx={{ color: "white" }} />
             </IconButton>
           </Tooltip>
